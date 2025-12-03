@@ -15,7 +15,6 @@ def get_posts():
     if request.method == 'GET':
         result_posts = POSTS.copy()
 
-        # Query-Parameter auslesen
         sort_field = request.args.get('sort')
         sort_direction = request.args.get('direction', 'asc')
         if sort_field:
@@ -31,19 +30,16 @@ def get_posts():
         return jsonify(result_posts)
 
     elif request.method == 'POST':
-        # --- POST-Logik ---
-        blogentries = request.get_json()  # JSON-Daten vom Client abrufen
+        blogentries = request.get_json()
 
-        # Fehlerprüfung: Pflichtfelder prüfen
         required_fields = ['title', 'content']
         is_missing = [field for field in required_fields if not blogentries or field not in blogentries]
         if is_missing:
             return jsonify({"error": f"Missing fields: {', '.join(is_missing)}"}), 400
 
-        # Neue ID generieren (höchste vorhandene ID + 1)
         new_id = max([post['id'] for post in POSTS], default=0) + 1
 
-        # Neuer Post
+
         new_post = {
             "id": new_id,
             "title": blogentries["title"],
@@ -52,7 +48,6 @@ def get_posts():
 
         POSTS.append(new_post)
 
-        # Rückgabe: neu erstellter Post, Status 201
         return jsonify(new_post), 201
 
 
@@ -92,7 +87,7 @@ def search_blogentry():
             results.append(post)
 
     if not results:
-        return jsonify({"message": "No posts found"}), 200  # immer noch 200, kein Fehler
+        return jsonify({"message": "No posts found"}), 200
 
     return jsonify(results)
 
